@@ -2,6 +2,7 @@
 import {useState,useEffect,useRef} from 'react';
 import type {FormEvent,CSSProperties} from 'react';
 import {initial,loadSite} from './cms';
+import Journey from './Journey';
 import './showcase.css';
 
 const SECTION_IDS=['about','expertise','projects','contact'];
@@ -67,9 +68,7 @@ export default function Home(){
     window.open(`https://wa.me/${company.whatsapp}?text=${encodeURIComponent(msg)}`,'_blank','noopener,noreferrer');
   }
 
-  const [heroA,heroB]=t.hero.split('\n');
   const serviceNames=t.services.map(s=>s[0]);
-  const heroGradient=`linear-gradient(${lang==='ar'?270:90}deg,rgba(14,13,12,.92),rgba(14,13,12,.4))`;
 
   return (
     <div className={'showcase'+(ready?' js':'')}>
@@ -88,23 +87,7 @@ export default function Home(){
       </header>
 
       <main id="home">
-        <section className="hero">
-          <div className="hero-art" style={site.heroImage?{backgroundImage:`${heroGradient},url(${JSON.stringify(site.heroImage)})`}:undefined}/>
-          <div className="hero-cove" aria-hidden="true"/>
-          <div className="hero-display" aria-hidden="true">{lang==='en'?<>LOOK<span>UP.</span></>:<>انظر<span>للأعلى.</span></>}</div>
-          <div className="hero-index" aria-hidden="true">AM / 001</div>
-          <div className="hero-content">
-            <p className="eyebrow">{t.tag}</p>
-            <h1><span>{heroA}</span>{heroB&&<span className="accent">{heroB}</span>}</h1>
-            <p className="lead">{t.intro}</p>
-            <div className="actions">
-              <a className="btn" href="#contact">{t.cta} ↗</a>
-              <a className="outline" href="#expertise">{t.explore} ↓</a>
-            </div>
-          </div>
-          <a className="scroll-cue" href="#about" aria-label={t.nav[0]}><span aria-hidden="true">↓</span></a>
-          {!site.heroImage&&<span className="art-note">{t.concept}</span>}
-        </section>
+        <Journey lang={lang} t={t} heroImage={site.heroImage}/>
 
         <div className="stats">
           {site.stats.map((n,i)=><div key={i} data-reveal style={stagger(i)}><strong>{n}</strong><span>{t.stats[i]}</span></div>)}

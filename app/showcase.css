@@ -241,3 +241,56 @@
   .showcase *,.showcase *:before,.showcase *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .showcase.js [data-reveal]{opacity:1;transform:none}
 }
+
+/* =====================================================================
+   3D JOURNEY — scroll-driven fly-through of the house and cove lights
+   ===================================================================== */
+.showcase .journey{position:relative;height:680svh;background:var(--ink)}
+.showcase .journey.j-still,.showcase .journey.j-none{height:auto}
+.showcase .journey-stage{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;isolation:isolate;background:var(--ink);color:var(--cream)}
+.showcase .journey-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-3}
+.showcase .journey-fallback{display:none;z-index:-4}
+.showcase .j-none .journey-fallback{display:block}
+.showcase .j-none .journey-canvas{display:none}
+.showcase .journey-scrim{position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(90deg,#0e0d0cb3 0%,#0e0d0c4d 40%,#0e0d0c00 70%),linear-gradient(0deg,#0e0d0c8c 0%,#0e0d0c00 38%),linear-gradient(180deg,#0e0d0c80,#0e0d0c00 22%)}
+[dir=rtl] .showcase .journey-scrim{background:linear-gradient(270deg,#0e0d0cb3 0%,#0e0d0c4d 40%,#0e0d0c00 70%),linear-gradient(0deg,#0e0d0c99 0%,#0e0d0c00 40%),linear-gradient(180deg,#0e0d0c80,#0e0d0c00 22%)}
+
+.showcase .cap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:0;padding:0 7% 13svh;will-change:opacity,transform;text-shadow:0 2px 30px #0009}
+.showcase .cap-hero{justify-content:center;padding-bottom:0}
+.showcase .cap .hero-content{padding:0;max-width:760px}
+.showcase .cap h2{max-width:13ch;font-size:clamp(44px,7vw,112px);line-height:.98;color:var(--cream)}
+.showcase .cap .cap-text{max-width:42ch;margin:26px 0 0;color:#e6ddcf;font-size:clamp(16px,1.5vw,20px);line-height:1.75}
+.showcase .cap .eyebrow{color:var(--bronze)}
+.showcase .cap .actions{margin-top:34px}
+.showcase .cap-hero h1{font-size:clamp(46px,7.2vw,118px)}
+[dir=rtl] .showcase .cap-hero h1{font-size:clamp(42px,6.4vw,100px)}
+
+.showcase .scroll-hint{position:absolute;inset-inline-start:7%;bottom:34px;display:flex;align-items:center;gap:16px;color:var(--mist);font:500 11px var(--f-body);letter-spacing:.3em;text-transform:uppercase}
+[dir=rtl] .showcase .scroll-hint{letter-spacing:0;font-size:13px}
+.showcase .scroll-hint i{position:relative;display:block;width:1px;height:46px;background:#ffffff33;overflow:hidden}
+.showcase .scroll-hint i:after{content:'';position:absolute;inset:0;background:var(--bronze);animation:am-drip 2.2s var(--ease) infinite}
+@keyframes am-drip{0%{transform:translateY(-100%)}60%,100%{transform:translateY(100%)}}
+
+.showcase .journey-progress{position:absolute;inset-inline-end:clamp(14px,2.4vw,34px);top:18svh;bottom:18svh;width:2px;background:#ffffff26;transform-origin:top;z-index:2;pointer-events:none}
+.showcase .journey-progress:after{content:'';position:absolute;inset:0;background:var(--bronze);transform-origin:top;transform:inherit}
+.showcase .journey-fade{position:absolute;inset:0;background:var(--ink);opacity:0;pointer-events:none;z-index:3}
+
+/* static modes (no WebGL / reduced motion): single hero screen, original look */
+.showcase .j-still .cap:not(.cap-hero),.showcase .j-none .cap:not(.cap-hero),.showcase .j-still .journey-progress,.showcase .j-none .journey-progress,.showcase .j-still .scroll-hint,.showcase .j-none .scroll-hint{display:none}
+.showcase .j-still .cap-hero,.showcase .j-none .cap-hero{opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}
+.showcase .j-still .journey-stage,.showcase .j-none .journey-stage{height:max(660px,100svh)}
+
+@media(max-width:800px){
+  .showcase .journey{height:560svh}
+  .showcase .cap{padding:0 6% 11svh}
+  .showcase .cap h2{font-size:clamp(40px,12vw,64px)}
+  .showcase .cap-hero{padding-bottom:0}
+  .showcase .cap-hero h1{font-size:clamp(44px,13vw,76px)}
+  .showcase .cap .cap-text{margin-top:18px}
+  .showcase .scroll-hint{bottom:22px}
+  .showcase .journey-progress{display:none}
+  .showcase .journey-scrim{background:linear-gradient(0deg,#0e0d0cd9 0%,#0e0d0c80 45%,#0e0d0c33 100%),linear-gradient(180deg,#0e0d0c99,#0e0d0c00 22%)}
+}
+
+/* header gradient must not tile into its 1px border (caused a faint dark line under the header) */
+.showcase header{background-origin:border-box;background-repeat:no-repeat}
