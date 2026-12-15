@@ -51,8 +51,11 @@ export function startJourney(o:JourneyOpts):JourneyApi{
   ['uRes','uTime','uPos','uF','uR','uU','uFocal','uProg'].forEach(n=>{U[n]=gl.getUniformLocation(prog,n)});
 
   const small=Math.min(innerWidth,innerHeight)<700;
-  const maxScale=small?0.5:0.72;     // internal resolution relative to CSS pixels
-  let scale=maxScale;
+  const dpr=Math.min(devicePixelRatio||1,2);
+  const maxScale=small?Math.min(0.9,Math.max(0.6,0.35*dpr)):Math.min(1.25,Math.max(1,0.65*dpr)); // internal resolution relative to CSS pixels
+  const stillScale=small?Math.min(1.3,Math.max(1,dpr*0.6)):Math.min(1.75,Math.max(1.35,dpr)); // one crisp frame whenever the view comes to rest
+  let scale=small?0.6:Math.min(maxScale,0.85);
+  let refined=false,idle=0;
   let w=0,h=0,dirty=true,lost=false;
   let yawOff=0,pitchOff=0;           // free-look offsets on top of the guided path
   let tYaw:number|null=null,tPitch=0; // animated turn towards a hotspot
@@ -147,6 +150,7 @@ export function startJourney(o:JourneyOpts):JourneyApi{
       looking=true;
     }
     if(moving||looking||dirty){
+      refined=false;idle=0;
       resize();
       const cam=draw(cur,now/1000);
       updateDom(cur,cam);
@@ -157,6 +161,13 @@ export function startJourney(o:JourneyOpts):JourneyApi{
         if(cost>30){slow++;fast=0}else if(cost<17){fast++;slow=0}else{slow=0;fast=0}
         if(slow>12&&scale>0.3){scale=Math.max(0.3,scale*0.82);slow=0;dirty=true}
         else if(fast>240&&scale<maxScale){scale=Math.min(maxScale,scale*1.1);fast=0;dirty=true}
+      }
+    }
+    else if(!refined){
+      idle+=dt;
+      if(idle>0.3){
+        // the view has come to rest: render one sharper, super-sampled frame
+        const keep=scale;scale=stillScale;resize();dirty=false;draw(cur,now/1000);scale=keep;refined=true;
       }
     }
     raf=requestAnimationFrame(frame);

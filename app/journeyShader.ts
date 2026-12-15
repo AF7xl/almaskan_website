@@ -550,8 +550,17 @@ void main(){
     vec3 q = vec3(p.x, p.y, p.z - c * CL);
     vec3 n = calcNormal(p);
     col = shade(ri, q, n, mat, t);
-    float ao = clamp(mapAt(p + n * 0.45).x / 0.45, 0.3, 1.0);
-    col *= 0.5 + 0.5 * ao;
+    // fine plaster / surface grain so walls and ceilings do not look perfectly synthetic
+    col *= 1.0 + 0.05 * (noise(p.xz * 13.0 + p.y * 9.0) - 0.5) + 0.03 * (noise(p.zx * 47.0 + p.y * 31.0) - 0.5);
+    // 4-tap ambient occlusion: soft contact shadows in corners, under furniture and behind cornices
+    float aoSum = 0.0, aoW = 1.0;
+    for(int i = 1; i <= 4; i++){
+      float hh = 0.16 * float(i);
+      aoSum += (hh - mapAt(p + n * hh).x) * aoW;
+      aoW *= 0.68;
+    }
+    float occl = clamp(1.0 - 1.35 * aoSum, 0.0, 1.0);
+    col *= 0.38 + 0.62 * occl;
     // polished floor: one reflected bounce
     if(mat < 0.5 && n.y > 0.9 && q.y < 0.06){
       vec3 rr = reflect(rd, n);
