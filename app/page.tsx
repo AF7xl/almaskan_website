@@ -3,7 +3,6 @@ import {useState,useEffect,useRef} from 'react';
 import type {FormEvent,CSSProperties} from 'react';
 import {initial,loadSite} from './cms';
 import Journey from './Journey';
-import PhotoTour from './PhotoTour';
 import './showcase.css';
 
 const SECTION_IDS=['about','expertise','projects','contact'];
@@ -25,7 +24,6 @@ export default function Home(){
   useEffect(()=>{loadSite().then(setSite).catch(console.error)},[]);
 
   const {company,copy,projects}=site;
-  const tourStops=(site.tour||[]).filter(x=>x.image);
   const t=copy[lang];
   const gallery=projects.filter(p=>p.image&&(filter==='all'||p.category===filter));
   const active=selected===null?undefined:gallery[selected];
@@ -89,7 +87,7 @@ export default function Home(){
       </header>
 
       <main id="home">
-        {tourStops.length>=2?<PhotoTour lang={lang} t={t} stops={tourStops}/>:<Journey lang={lang} t={t} heroImage={site.heroImage}/>}
+        <Journey lang={lang} t={t} heroImage={site.heroImage}/>
 
         <div className="stats">
           {site.stats.map((n,i)=><div key={i} data-reveal style={stagger(i)}><strong>{n}</strong><span>{t.stats[i]}</span></div>)}

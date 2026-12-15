@@ -363,8 +363,3 @@
 
 .showcase .cap-low h2,.showcase .cap-low .cap-text,.showcase .cap-low .eyebrow{text-shadow:0 2px 24px #0e0d0cb3,0 0 2px #0e0d0c66}
 
-.showcase .photo-tour .journey-stage{cursor:default}
-.showcase .photo-layer{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;will-change:transform,opacity;user-select:none;-webkit-user-drag:none}
-.showcase .photo-tour .journey-scrim{background:linear-gradient(90deg,#0e0d0cb0 0%,#0e0d0c55 38%,#0e0d0c00 66%),linear-gradient(0deg,#0e0d0c80 0%,#0e0d0c00 34%),linear-gradient(180deg,#0e0d0c66,#0e0d0c00 18%)}
-[dir=rtl] .showcase .photo-tour .journey-scrim{background:linear-gradient(270deg,#0e0d0cb0 0%,#0e0d0c55 38%,#0e0d0c00 66%),linear-gradient(0deg,#0e0d0c80 0%,#0e0d0c00 34%),linear-gradient(180deg,#0e0d0c66,#0e0d0c00 18%)}
-@media(max-width:800px){.showcase .photo-tour .journey-scrim,[dir=rtl] .showcase .photo-tour .journey-scrim{background:linear-gradient(0deg,#0e0d0cd0 0%,#0e0d0c70 42%,#0e0d0c1a 100%),linear-gradient(180deg,#0e0d0c80,#0e0d0c00 20%)}}

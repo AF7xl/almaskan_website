@@ -526,6 +526,13 @@ vec3 shade(int ri, vec3 q, vec3 n, float mat, float tt){
     float w = 0.010 + 0.0022 * tt;
     float line = smoothstep(w * 2.6, w * 0.3, md);
     col += WARM * line * 2.6 + vec3(1.0, 0.86, 0.62) * smoothstep(w, 0.0, md) * 1.1;
+    // soft bloom halo around the glowing coves
+    col += WARM * 0.32 * exp(-md * 7.0) * (0.35 + 0.65 * clamp(-n.y, 0.0, 1.0));
+    // dark walnut trim hugging the cove edge on ceilings, as in the reference interiors
+    if(n.y < -0.5){
+      float trim = smoothstep(w * 3.2, w * 4.4, md) * (1.0 - smoothstep(w * 8.0, w * 9.4, md));
+      col = mix(col, vec3(0.20, 0.115, 0.06) * (0.55 + 0.45 * L), trim * 0.85);
+    }
   }
   return col;
 }
@@ -562,6 +569,7 @@ void main(){
     }
     col = mix(col, vec3(0.5, 0.42, 0.34) * 0.4, 1.0 - exp(-t * 0.006));
   }
+  col *= vec3(1.05, 1.0, 0.93);
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
   col = pow(clamp(col, 0.0, 1.0), vec3(0.4545));
   col *= 1.0 - 0.38 * dot(uv, uv);
