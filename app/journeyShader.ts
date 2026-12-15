@@ -481,6 +481,8 @@ vec3 matColor(float mat, vec3 q, out float em){
 vec3 shade(int ri, vec3 q, vec3 n, float mat, float tt){
   float em;
   vec3 alb = mat < 0.5 ? archAlbedo(ri, q, n, em) : matColor(mat, q, em);
+  // natural wood grain on walnut / timber surfaces
+  if(alb.r > alb.b * 1.55 && alb.r < 0.55 && alb.r > 0.08) alb *= 0.74 + 0.5 * noise(vec2((q.z + q.x) * 38.0, q.y * 2.5)) + 0.08 * noise(vec2((q.z - q.x) * 150.0, q.y * 9.0));
   vec2 cv = covAll(ri, q);
   float L = cv.y;
   float rz = roomEnd(ri);
@@ -518,9 +520,26 @@ vec3 shade(int ri, vec3 q, vec3 n, float mat, float tt){
     gain = 0.62;
   }
   if(gate > 0.5) amb = max(amb, vec3(0.16, 0.15, 0.13));
+  amb *= 0.8;
+  bool wallS = abs(n.y) < 0.4;
+  if(wallS){
+    amb *= 0.45 + 0.55 * smoothstep(0.2, 4.6, q.y);          // light washes down from the coves and fades towards the floor
+    if(mat < 0.5 && ri != 3 && min(alb.r, min(alb.g, alb.b)) > 0.72) alb = mix(alb, vec3(0.60, 0.53, 0.45), 0.5); // greige wall finish instead of pure white
+  }
 
   vec3 col = alb * (amb + WARM * L * gain + extra) + WARM * em * (mat < 0.5 ? 0.0 : 1.0);
   if(mat < 0.5) col += alb * em * 0.8;
+  // recessed downlights in the ceilings and the pools of light they throw on the floor
+  if(mat < 0.5 && ri != 2 && ri != 5){
+    vec2 gs = vec2(3.0, 3.2);
+    vec2 cell = mod(q.xz + gs * 0.5, gs) - gs * 0.5;
+    float dl = length(cell);
+    if(n.y < -0.85 && q.y > 2.9){
+      col += vec3(1.0, 0.93, 0.80) * (smoothstep(0.11, 0.05, dl) * 3.4 + exp(-dl * dl * 55.0) * 0.45);
+    } else if(n.y > 0.9 && q.y < 0.06){
+      col += WARM * (ri == 3 ? 0.32 : 0.2) * exp(-dl * dl * 0.85) * alb;
+    }
+  }
   // crisp cove strip lines painted on the architecture
   if(mat < 0.5){
     float w = 0.010 + 0.0022 * tt;
@@ -573,12 +592,13 @@ void main(){
         int r2 = int(clamp(c2, 0.0, 5.0) + 0.5);
         rc = shade(r2, vec3(p2.x, p2.y, p2.z - c2 * CL), calcNormal(p2), m2, t2 + t);
       }
-      float fres = (ri == 3 ? 0.4 : 0.16) + 0.45 * pow(1.0 - clamp(dot(n, -rd), 0.0, 1.0), 4.0);
+      float fres = (ri == 3 ? 0.46 : 0.25) + 0.45 * pow(1.0 - clamp(dot(n, -rd), 0.0, 1.0), 4.0);
       col = mix(col, rc, fres);
     }
     col = mix(col, vec3(0.5, 0.42, 0.34) * 0.4, 1.0 - exp(-t * 0.006));
   }
-  col *= vec3(1.05, 1.0, 0.93);
+  float lumG = dot(col, vec3(0.299, 0.587, 0.114));
+  col *= mix(vec3(0.92, 0.98, 1.08), vec3(1.08, 1.0, 0.89), smoothstep(0.05, 0.6, lumG));
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
   col = pow(clamp(col, 0.0, 1.0), vec3(0.4545));
   col *= 1.0 - 0.38 * dot(uv, uv);
