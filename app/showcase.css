@@ -245,15 +245,15 @@
 /* =====================================================================
    3D JOURNEY — scroll-driven fly-through of the house and cove lights
    ===================================================================== */
-.showcase .journey{position:relative;height:680svh;background:var(--ink)}
+.showcase .journey{position:relative;height:1100svh;background:var(--ink)}
 .showcase .journey.j-still,.showcase .journey.j-none{height:auto}
 .showcase .journey-stage{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;isolation:isolate;background:var(--ink);color:var(--cream)}
 .showcase .journey-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-3}
 .showcase .journey-fallback{display:none;z-index:-4}
 .showcase .j-none .journey-fallback{display:block}
 .showcase .j-none .journey-canvas{display:none}
-.showcase .journey-scrim{position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(90deg,#0e0d0cb3 0%,#0e0d0c4d 40%,#0e0d0c00 70%),linear-gradient(0deg,#0e0d0c8c 0%,#0e0d0c00 38%),linear-gradient(180deg,#0e0d0c80,#0e0d0c00 22%)}
-[dir=rtl] .showcase .journey-scrim{background:linear-gradient(270deg,#0e0d0cb3 0%,#0e0d0c4d 40%,#0e0d0c00 70%),linear-gradient(0deg,#0e0d0c99 0%,#0e0d0c00 40%),linear-gradient(180deg,#0e0d0c80,#0e0d0c00 22%)}
+.showcase .journey-scrim{position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(90deg,#0e0d0ce0 0%,#0e0d0c99 38%,#0e0d0c00 72%),linear-gradient(0deg,#0e0d0c99 0%,#0e0d0c00 38%),linear-gradient(180deg,#0e0d0c80,#0e0d0c00 22%)}
+[dir=rtl] .showcase .journey-scrim{background:linear-gradient(270deg,#0e0d0ce0 0%,#0e0d0c99 38%,#0e0d0c00 72%),linear-gradient(0deg,#0e0d0c99 0%,#0e0d0c00 40%),linear-gradient(180deg,#0e0d0c80,#0e0d0c00 22%)}
 
 .showcase .cap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:0;padding:0 7% 13svh;will-change:opacity,transform;text-shadow:0 2px 30px #0009}
 .showcase .cap-hero{justify-content:center;padding-bottom:0}
@@ -281,7 +281,7 @@
 .showcase .j-still .journey-stage,.showcase .j-none .journey-stage{height:max(660px,100svh)}
 
 @media(max-width:800px){
-  .showcase .journey{height:560svh}
+  .showcase .journey{height:820svh}
   .showcase .cap{padding:0 6% 11svh}
   .showcase .cap h2{font-size:clamp(40px,12vw,64px)}
   .showcase .cap-hero{padding-bottom:0}
@@ -294,3 +294,71 @@
 
 /* header gradient must not tile into its 1px border (caused a faint dark line under the header) */
 .showcase header{background-origin:border-box;background-repeat:no-repeat}
+
+/* =====================================================================
+   INTERACTIVE TOUR — free look, hotspots, info card, room navigation
+   ===================================================================== */
+.showcase .journey-stage{cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.showcase .journey-stage.is-dragging{cursor:grabbing}
+.showcase .caps{position:absolute;inset:0;pointer-events:none;transition:opacity .4s var(--ease)}
+.showcase .has-card .caps{opacity:0}
+.showcase .cap-low{padding-inline-end:clamp(320px,32vw,520px)}
+
+/* hotspots (position is set every frame by the controller) */
+.showcase .hs{position:absolute;left:0;top:0;z-index:5;width:34px;height:34px;margin:-17px 0 0 -17px;padding:0;border:0;background:none;color:var(--cream);will-change:transform,opacity;cursor:pointer}
+.showcase .hs-dot{position:absolute;inset:0;border-radius:50%;border:1px solid #ffffffd9;background:#0e0d0c59;backdrop-filter:blur(4px);transition:background .3s,border-color .3s}
+.showcase .hs-dot:before{content:'';position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--bronze);animation:am-ping 2.4s var(--ease) infinite}
+.showcase .hs-dot:after{content:'';position:absolute;inset:50% auto auto 50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--cream);transition:background .3s,transform .3s}
+.showcase .hs:hover .hs-dot,.showcase .hs:focus-visible .hs-dot,.showcase .hs.on .hs-dot{background:#b5352ccc;border-color:#fff}
+.showcase .hs:hover .hs-dot:after,.showcase .hs.on .hs-dot:after{transform:scale(1.4)}
+.showcase .hs-label{position:absolute;top:50%;left:44px;transform:translateY(-50%);padding:9px 14px;background:#0e0d0cd9;border:1px solid #c8a57966;white-space:nowrap;font:500 11px var(--f-body);letter-spacing:.18em;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .3s}
+[dir=rtl] .showcase .hs-label{letter-spacing:0;font-size:13px;text-transform:none}
+.showcase .hs.flip .hs-label{left:auto;right:44px}
+.showcase .hs:hover .hs-label,.showcase .hs:focus-visible .hs-label{opacity:1}
+@keyframes am-ping{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+
+/* info card */
+.showcase .hs-card{position:absolute;z-index:6;inset-inline-end:clamp(56px,6vw,96px);top:50%;transform:translateY(-50%);width:min(400px,86vw);padding:30px 30px 28px;background:#0e0d0ce6;border:1px solid #c8a57959;backdrop-filter:blur(18px);color:var(--cream);cursor:default;animation:am-card .6s var(--ease) both}
+.showcase .hs-card h3{margin:0 0 14px;font-size:clamp(28px,2.6vw,38px);color:var(--cream)}
+.showcase .hs-card p{margin:0}
+.showcase .hs-card .eyebrow{margin-bottom:16px}
+.showcase .hs-card p:not(.eyebrow){color:#d9d0c2;font-size:16px;line-height:1.75}
+.showcase .hs-card .btn{margin-top:24px;padding:14px 22px}
+.showcase .hs-close{position:absolute;inset-inline-end:10px;top:8px;width:40px;height:40px;border:0;background:none;color:var(--cream);font-size:28px;line-height:1;cursor:pointer}
+.showcase .hs-close:hover{color:var(--bronze)}
+@keyframes am-card{from{opacity:0;transform:translateY(-46%)}to{opacity:1;transform:translateY(-50%)}}
+
+/* room navigation */
+.showcase .tour-nav{position:absolute;z-index:4;inset-inline-end:clamp(14px,1.8vw,26px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.showcase .tour-nav button{display:flex;align-items:center;flex-direction:row;gap:12px;padding:7px 0;border:0;background:none;color:var(--cream);cursor:pointer}
+[dir=rtl] .showcase .tour-nav button{flex-direction:row-reverse}
+.showcase .tour-nav i{display:block;flex:none;width:9px;height:9px;border-radius:50%;border:1px solid #ffffffb3;transition:background .3s,transform .3s,border-color .3s}
+.showcase .tour-nav .on i{background:var(--bronze);border-color:var(--bronze);transform:scale(1.35)}
+.showcase .tour-nav button:hover i{border-color:var(--bronze)}
+.showcase .tour-nav span{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;font:500 11px var(--f-body);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 1px 12px #000a;transition:max-width .45s var(--ease),opacity .3s}
+[dir=rtl] .showcase .tour-nav span{letter-spacing:0;font-size:13px;text-transform:none}
+.showcase .tour-nav button:hover span,.showcase .tour-nav button:focus-visible span{max-width:320px;opacity:1}
+.showcase .tour-nav .on span{opacity:.0}
+.showcase .tour-nav .on:hover span{opacity:1}
+
+/* first-visit hint */
+.showcase .tour-hint{position:absolute;z-index:3;left:50%;bottom:24px;transform:translateX(-50%);margin:0;padding:10px 18px;background:#0e0d0c80;border:1px solid #ffffff26;backdrop-filter:blur(6px);color:#e6ddcf;font:500 11px var(--f-body);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+[dir=rtl] .showcase .tour-hint{letter-spacing:0;font-size:13px;text-transform:none}
+.showcase .tour-hint.gone{opacity:0}
+.showcase .j-still .hs,.showcase .j-none .hs,.showcase .j-still .tour-nav,.showcase .j-none .tour-nav,.showcase .j-still .tour-hint,.showcase .j-none .tour-hint,.showcase .j-still .hs-card,.showcase .j-none .hs-card{display:none}
+.showcase .j-still .journey-stage,.showcase .j-none .journey-stage{cursor:default}
+
+@media(max-width:800px){
+  .showcase .cap-low{padding-inline-end:6%}
+  .showcase .hs-label{display:none}
+  .showcase .tour-hint{display:none}
+  .showcase .hs-card{inset-inline:12px;top:auto;bottom:62px;width:auto;transform:none;padding:22px 22px 20px;animation:am-card-m .5s var(--ease) both}
+  @keyframes am-card-m{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .showcase .tour-nav{inset-inline:0;top:auto;bottom:16px;transform:none;flex-direction:row;justify-content:center;gap:12px;align-items:center}
+  .showcase .tour-nav span{display:none}
+  .showcase .tour-nav button{padding:8px 4px}
+  .showcase .tour-hint{bottom:48px;font-size:10px;padding:8px 12px;white-space:normal;text-align:center;width:max-content;max-width:88vw}
+  .showcase .scroll-hint{display:none}
+}
+
+.showcase .cap-low h2,.showcase .cap-low .cap-text,.showcase .cap-low .eyebrow{text-shadow:0 2px 24px #0e0d0cb3,0 0 2px #0e0d0c66}
