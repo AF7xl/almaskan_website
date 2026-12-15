@@ -362,3 +362,6 @@
 }
 
 .showcase .cap-low h2,.showcase .cap-low .cap-text,.showcase .cap-low .eyebrow{text-shadow:0 2px 24px #0e0d0cb3,0 0 2px #0e0d0c66}
+
+.showcase .photo-tour .journey-stage{cursor:default}
+.showcase .photo-layer{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;will-change:transform,opacity;user-select:none;-webkit-user-drag:none}
